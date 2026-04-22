@@ -540,28 +540,11 @@
                     return false;
                 }
 
-                if (!targetCell.isRiver && piece.type !== 'lion' && piece.type !== 'tiger') {
-                    const rowDiff = Math.abs(toRow - piece.row);
-                    const colDiff = Math.abs(toCol - piece.col);
-                    if ((rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1)) {
-                        if (targetCell.isRiver && piece.type !== 'rat') {
-                            return false;
-                        }
-                        if (fromCell.isRiver && !targetCell.isRiver && piece.type === 'rat') {
-                            return this.canCapture(piece, targetCell.piece);
-                        }
-                        if (!fromCell.isRiver && targetCell.isRiver && piece.type === 'rat') {
-                            return true;
-                        }
-                        return this.canCaptureOrMove(piece, targetCell);
-                    }
-                    return false;
-                }
+                const rowDiff = Math.abs(toRow - piece.row);
+                const colDiff = Math.abs(toCol - piece.col);
 
                 if (piece.type === 'lion' || piece.type === 'tiger') {
                     if (fromCell.isRiver) {
-                        const rowDiff = Math.abs(toRow - piece.row);
-                        const colDiff = Math.abs(toCol - piece.col);
                         if ((rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1)) {
                             if (!targetCell.isRiver) {
                                 return this.canCaptureOrMove(piece, targetCell);
@@ -569,9 +552,6 @@
                         }
                         return false;
                     }
-
-                    const rowDiff = Math.abs(toRow - piece.row);
-                    const colDiff = Math.abs(toCol - piece.col);
 
                     if ((rowDiff > 0 && colDiff === 0) || (rowDiff === 0 && colDiff > 0)) {
                         if (this.canJumpRiver(piece, toRow, toCol)) {
@@ -585,29 +565,73 @@
                         }
                         return this.canCaptureOrMove(piece, targetCell);
                     }
+
+                    return false;
                 }
 
-                return false;
+                if (!((rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1))) {
+                    return false;
+                }
+
+                if (piece.type === 'rat') {
+                    if (fromCell.isRiver && targetCell.isRiver) {
+                        return this.canCaptureOrMove(piece, targetCell);
+                    }
+                    
+                    if (!fromCell.isRiver && targetCell.isRiver) {
+                        if (targetCell.piece) {
+                            return this.canCapture(piece, targetCell.piece);
+                        }
+                        return true;
+                    }
+                    
+                    if (fromCell.isRiver && !targetCell.isRiver) {
+                        if (targetCell.piece) {
+                            return false;
+                        }
+                        return true;
+                    }
+                    
+                    return this.canCaptureOrMove(piece, targetCell);
+                }
+
+                if (targetCell.isRiver) {
+                    return false;
+                }
+
+                return this.canCaptureOrMove(piece, targetCell);
             }
 
             canJumpRiver(piece, toRow, toCol) {
                 const fromRow = piece.row;
                 const fromCol = piece.col;
+                const fromCell = this.board[fromRow][fromCol];
+                const toCell = this.board[toRow][toCol];
+
+                if (fromCell.isRiver || toCell.isRiver) {
+                    return false;
+                }
 
                 if (fromRow === toRow) {
                     const minCol = Math.min(fromCol, toCol);
                     const maxCol = Math.max(fromCol, toCol);
                     
+                    let hasRiver = false;
+                    let hasLand = false;
+                    
                     for (let col = minCol + 1; col < maxCol; col++) {
-                        if (!this.board[fromRow][col].isRiver) {
-                            return false;
-                        }
-                        if (this.board[fromRow][col].piece) {
-                            return false;
+                        const cell = this.board[fromRow][col];
+                        if (cell.isRiver) {
+                            hasRiver = true;
+                            if (cell.piece) {
+                                return false;
+                            }
+                        } else {
+                            hasLand = true;
                         }
                     }
                     
-                    if (maxCol - minCol === 4) {
+                    if (hasRiver && !hasLand) {
                         return true;
                     }
                 }
@@ -616,16 +640,22 @@
                     const minRow = Math.min(fromRow, toRow);
                     const maxRow = Math.max(fromRow, toRow);
                     
+                    let hasRiver = false;
+                    let hasLand = false;
+                    
                     for (let row = minRow + 1; row < maxRow; row++) {
-                        if (!this.board[row][fromCol].isRiver) {
-                            return false;
-                        }
-                        if (this.board[row][fromCol].piece) {
-                            return false;
+                        const cell = this.board[row][fromCol];
+                        if (cell.isRiver) {
+                            hasRiver = true;
+                            if (cell.piece) {
+                                return false;
+                            }
+                        } else {
+                            hasLand = true;
                         }
                     }
                     
-                    if (maxRow - minRow === 3 || maxRow - minRow === 4) {
+                    if (hasRiver && !hasLand) {
                         return true;
                     }
                 }
