@@ -392,21 +392,21 @@
         const COLS = 7;
 
         const RIVER_POSITIONS = [
-            { row: 3, col: 1 }, { row: 3, col: 2 }, { row: 3, col: 3 },
+            { row: 3, col: 1 }, { row: 3, col: 2 },
+            { row: 4, col: 1 }, { row: 4, col: 2 },
+            { row: 5, col: 1 }, { row: 5, col: 2 },
             { row: 3, col: 4 }, { row: 3, col: 5 },
-            { row: 4, col: 1 }, { row: 4, col: 2 }, { row: 4, col: 3 },
             { row: 4, col: 4 }, { row: 4, col: 5 },
-            { row: 5, col: 1 }, { row: 5, col: 2 }, { row: 5, col: 3 },
             { row: 5, col: 4 }, { row: 5, col: 5 }
         ];
 
         const TRAP_POSITIONS = {
             red: [
-                { row: 8, col: 1 }, { row: 8, col: 5 },
+                { row: 8, col: 2 }, { row: 8, col: 4 },
                 { row: 7, col: 3 }
             ],
             blue: [
-                { row: 0, col: 1 }, { row: 0, col: 5 },
+                { row: 0, col: 2 }, { row: 0, col: 4 },
                 { row: 1, col: 3 }
             ]
         };
@@ -418,34 +418,34 @@
 
         const INITIAL_POSITIONS = {
             red: [
+                { type: 'lion', row: 8, col: 0 },
+                { type: 'tiger', row: 8, col: 6 },
+                { type: 'elephant', row: 6, col: 0 },
+                { type: 'leopard', row: 7, col: 1 },
+                { type: 'leopard', row: 7, col: 5 },
+                { type: 'wolf', row: 6, col: 1 },
+                { type: 'wolf', row: 6, col: 5 },
+                { type: 'dog', row: 5, col: 0 },
+                { type: 'dog', row: 5, col: 6 },
                 { type: 'rat', row: 6, col: 2 },
-                { type: 'rat', row: 8, col: 0 },
-                { type: 'cat', row: 5, col: 1 },
-                { type: 'cat', row: 8, col: 6 },
-                { type: 'dog', row: 5, col: 5 },
-                { type: 'dog', row: 7, col: 1 },
-                { type: 'wolf', row: 4, col: 6 },
-                { type: 'wolf', row: 7, col: 5 },
-                { type: 'leopard', row: 4, col: 2 },
-                { type: 'leopard', row: 4, col: 4 },
-                { type: 'tiger', row: 0, col: 0 },
-                { type: 'lion', row: 0, col: 6 },
-                { type: 'elephant', row: 2, col: 6 }
+                { type: 'rat', row: 6, col: 4 },
+                { type: 'cat', row: 7, col: 2 },
+                { type: 'cat', row: 7, col: 4 }
             ],
             blue: [
+                { type: 'lion', row: 0, col: 6 },
+                { type: 'tiger', row: 0, col: 0 },
+                { type: 'elephant', row: 2, col: 6 },
+                { type: 'leopard', row: 1, col: 5 },
+                { type: 'leopard', row: 1, col: 1 },
+                { type: 'wolf', row: 2, col: 5 },
+                { type: 'wolf', row: 2, col: 1 },
+                { type: 'dog', row: 3, col: 6 },
+                { type: 'dog', row: 3, col: 0 },
                 { type: 'rat', row: 2, col: 4 },
-                { type: 'rat', row: 0, col: 6 },
-                { type: 'cat', row: 3, col: 5 },
-                { type: 'cat', row: 0, col: 0 },
-                { type: 'dog', row: 3, col: 1 },
-                { type: 'dog', row: 1, col: 5 },
-                { type: 'wolf', row: 4, col: 0 },
-                { type: 'wolf', row: 1, col: 1 },
-                { type: 'leopard', row: 4, col: 4 },
-                { type: 'leopard', row: 4, col: 2 },
-                { type: 'tiger', row: 8, col: 6 },
-                { type: 'lion', row: 8, col: 0 },
-                { type: 'elephant', row: 6, col: 0 }
+                { type: 'rat', row: 2, col: 2 },
+                { type: 'cat', row: 1, col: 4 },
+                { type: 'cat', row: 1, col: 2 }
             ]
         };
 
