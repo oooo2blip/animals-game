@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>斗兽棋</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .game-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .player-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .player-color.red {
+            background: #e74c3c;
+        }
+
+        .player-color.blue {
+            background: #3498db;
+        }
+
+        .player-name {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .turn-indicator {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .game-board {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .board {
+            border-collapse: collapse;
+        }
+
+        .cell {
+            width: 60px;
+            height: 60px;
+            border: 1px solid #ccc;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cell.river {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+        }
+
+        .cell.trap {
+            background: #ffeaa7;
+        }
+
+        .cell.den {
+            background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%);
+        }
+
+        .cell.highlight {
+            background: #a8e6cf !important;
+            box-shadow: inset 0 0 10px rgba(0, 150, 100, 0.5);
+        }
+
+        .cell.selected {
+            background: #ffd93d !important;
+            box-shadow: inset 0 0 15px rgba(255, 150, 0, 0.6);
+        }
+
+        .cell:hover {
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .piece {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .piece.red {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+
+        .piece.blue {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        }
+
+        .cell-label {
+            position: absolute;
+            font-size: 10px;
+            color: #999;
+            top: 2px;
+            right: 2px;
+        }
+
+        .game-status {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .status-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .pieces-list {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .player-pieces {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .player-pieces h4 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .piece-count {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .piece-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            background: white;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .piece-item.dead {
+            opacity: 0.3;
+            text-decoration: line-through;
+        }
+
+        .piece-small {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .piece-small.red {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+
+        .piece-small.blue {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .game-over.hidden {
+            display: none;
+        }
+
+        .game-over-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-over-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .game-over-title.red {
+            color: #e74c3c;
+        }
+
+        .game-over-title.blue {
+            color: #3498db;
+        }
+
+        .game-over-message {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+
+        .legend-box.river {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+        }
+
+        .legend-box.trap {
+            background: #ffeaa7;
+        }
+
+        .legend-box.den {
+            background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="game-title">🐾 斗兽棋 🦁</h1>
+        
+        <div class="game-info">
+            <div class="player-info">
+                <div class="player-color red"></div>
+                <span class="player-name">红方</span>
+            </div>
+            <div class="turn-indicator" id="turnIndicator">红方回合</div>
+            <div class="player-info">
+                <span class="player-name">蓝方</span>
+                <div class="player-color blue"></div>
+            </div>
+        </div>
+
+        <div class="game-board">
+            <table class="board" id="gameBoard"></table>
+        </div>
+
+        <div class="game-status">
+            <div class="status-title">游戏状态</div>
+            <div class="pieces-list">
+                <div class="player-pieces">
+                    <h4><span class="player-color red"></span>红方棋子</h4>
+                    <div class="piece-count" id="redPieces"></div>
+                </div>
+                <div class="player-pieces">
+                    <h4><span class="player-color blue"></span>蓝方棋子</h4>
+                    <div class="piece-count" id="bluePieces"></div>
+                </div>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-box river"></div>河流</div>
+                <div class="legend-item"><div class="legend-box trap"></div>陷阱</div>
+                <div class="legend-item"><div class="legend-box den"></div>兽穴</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-over hidden" id="gameOver">
+        <div class="game-over-content">
+            <h2 class="game-over-title" id="winnerText">红方胜利！</h2>
+            <p class="game-over-message" id="winReason">恭喜红方获胜！</p>
+            <button class="restart-btn" onclick="game.restart()">再来一局</button>
+        </div>
+    </div>
+
+    <script>
+        const PIECES = {
+            elephant: { name: '象', level: 8, count: 1 },
+            lion: { name: '狮', level: 7, count: 1 },
+            tiger: { name: '虎', level: 6, count: 1 },
+            leopard: { name: '豹', level: 5, count: 2 },
+            wolf: { name: '狼', level: 4, count: 2 },
+            dog: { name: '狗', level: 3, count: 2 },
+            cat: { name: '猫', level: 2, count: 2 },
+            rat: { name: '鼠', level: 1, count: 2 }
+        };
+
+        const ROWS = 9;
+        const COLS = 7;
+
+        const RIVER_POSITIONS = [
+            { row: 3, col: 1 }, { row: 3, col: 2 },
+            { row: 4, col: 1 }, { row: 4, col: 2 },
+            { row: 5, col: 1 }, { row: 5, col: 2 },
+            { row: 3, col: 4 }, { row: 3, col: 5 },
+            { row: 4, col: 4 }, { row: 4, col: 5 },
+            { row: 5, col: 4 }, { row: 5, col: 5 }
+        ];
+
+        const TRAP_POSITIONS = {
+            red: [
+                { row: 8, col: 2 }, { row: 8, col: 4 },
+                { row: 7, col: 3 }
+            ],
+            blue: [
+                { row: 0, col: 2 }, { row: 0, col: 4 },
+                { row: 1, col: 3 }
+            ]
+        };
+
+        const DEN_POSITIONS = {
+            red: { row: 8, col: 3 },
+            blue: { row: 0, col: 3 }
+        };
+
+        const INITIAL_POSITIONS = {
+            red: [
+                { type: 'lion', row: 8, col: 0 },
+                { type: 'tiger', row: 8, col: 6 },
+                { type: 'elephant', row: 6, col: 0 },
+                { type: 'leopard', row: 7, col: 1 },
+                { type: 'leopard', row: 7, col: 5 },
+                { type: 'wolf', row: 6, col: 1 },
+                { type: 'wolf', row: 6, col: 5 },
+                { type: 'dog', row: 5, col: 0 },
+                { type: 'dog', row: 5, col: 6 },
+                { type: 'rat', row: 6, col: 2 },
+                { type: 'rat', row: 6, col: 4 },
+                { type: 'cat', row: 7, col: 2 },
+                { type: 'cat', row: 7, col: 4 }
+            ],
+            blue: [
+                { type: 'lion', row: 0, col: 6 },
+                { type: 'tiger', row: 0, col: 0 },
+                { type: 'elephant', row: 2, col: 6 },
+                { type: 'leopard', row: 1, col: 5 },
+                { type: 'leopard', row: 1, col: 1 },
+                { type: 'wolf', row: 2, col: 5 },
+                { type: 'wolf', row: 2, col: 1 },
+                { type: 'dog', row: 3, col: 6 },
+                { type: 'dog', row: 3, col: 0 },
+                { type: 'rat', row: 2, col: 4 },
+                { type: 'rat', row: 2, col: 2 },
+                { type: 'cat', row: 1, col: 4 },
+                { type: 'cat', row: 1, col: 2 }
+            ]
+        };
+
+        class Piece {
+            constructor(type, player, row, col) {
+                this.type = type;
+                this.player = player;
+                this.row = row;
+                this.col = col;
+                this.level = PIECES[type].level;
+                this.name = PIECES[type].name;
+                this.isAlive = true;
+            }
+        }
+
+        class Game {
+            constructor() {
+                this.board = [];
+                this.pieces = [];
+                this.currentPlayer = 'red';
+                this.selectedPiece = null;
+                this.highlightedCells = [];
+                this.gameOver = false;
+                this.init();
+            }
+
+            init() {
+                this.createBoard();
+                this.placePieces();
+                this.render();
+                this.updatePiecesList();
+            }
+
+            createBoard() {
+                for (let row = 0; row < ROWS; row++) {
+                    this.board[row] = [];
+                    for (let col = 0; col < COLS; col++) {
+                        this.board[row][col] = {
+                            piece: null,
+                            isRiver: this.isRiver(row, col),
+                            trapOwner: this.getTrapOwner(row, col),
+                            denOwner: this.getDenOwner(row, col)
+                        };
+                    }
+                }
+            }
+
+            isRiver(row, col) {
+                return RIVER_POSITIONS.some(pos => pos.row === row && pos.col === col);
+            }
+
+            getTrapOwner(row, col) {
+                if (TRAP_POSITIONS.red.some(pos => pos.row === row && pos.col === col)) {
+                    return 'red';
+                }
+                if (TRAP_POSITIONS.blue.some(pos => pos.row === row && pos.col === col)) {
+                    return 'blue';
+                }
+                return null;
+            }
+
+            getDenOwner(row, col) {
+                if (DEN_POSITIONS.red.row === row && DEN_POSITIONS.red.col === col) {
+                    return 'red';
+                }
+                if (DEN_POSITIONS.blue.row === row && DEN_POSITIONS.blue.col === col) {
+                    return 'blue';
+                }
+                return null;
+            }
+
+            placePieces() {
+                for (let player of ['red', 'blue']) {
+                    const positions = INITIAL_POSITIONS[player];
+                    for (let pos of positions) {
+                        const piece = new Piece(pos.type, player, pos.row, pos.col);
+                        this.pieces.push(piece);
+                        this.board[pos.row][pos.col].piece = piece;
+                    }
+                }
+            }
+
+            canMoveTo(piece, toRow, toCol) {
+                if (!this.isValidPosition(toRow, toCol)) {
+                    return false;
+                }
+
+                const targetCell = this.board[toRow][toCol];
+                const fromCell = this.board[piece.row][piece.col];
+
+                if (targetCell.denOwner === piece.player) {
+                    return false;
+                }
+
+                if (!targetCell.isRiver && piece.type !== 'lion' && piece.type !== 'tiger') {
+                    const rowDiff = Math.abs(toRow - piece.row);
+                    const colDiff = Math.abs(toCol - piece.col);
+                    if ((rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1)) {
+                        if (targetCell.isRiver && piece.type !== 'rat') {
+                            return false;
+                        }
+                        if (fromCell.isRiver && !targetCell.isRiver && piece.type === 'rat') {
+                            return this.canCapture(piece, targetCell.piece);
+                        }
+                        if (!fromCell.isRiver && targetCell.isRiver && piece.type === 'rat') {
+                            return true;
+                        }
+                        return this.canCaptureOrMove(piece, targetCell);
+                    }
+                    return false;
+                }
+
+                if (piece.type === 'lion' || piece.type === 'tiger') {
+                    if (fromCell.isRiver) {
+                        const rowDiff = Math.abs(toRow - piece.row);
+                        const colDiff = Math.abs(toCol - piece.col);
+                        if ((rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1)) {
+                            if (!targetCell.isRiver) {
+                                return this.canCaptureOrMove(piece, targetCell);
+                            }
+                        }
+                        return false;
+                    }
+
+                    const rowDiff = Math.abs(toRow - piece.row);
+                    const colDiff = Math.abs(toCol - piece.col);
+
+                    if ((rowDiff > 0 && colDiff === 0) || (rowDiff === 0 && colDiff > 0)) {
+                        if (this.canJumpRiver(piece, toRow, toCol)) {
+                            return this.canCaptureOrMove(piece, targetCell);
+                        }
+                    }
+
+                    if ((rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1)) {
+                        if (targetCell.isRiver) {
+                            return false;
+                        }
+                        return this.canCaptureOrMove(piece, targetCell);
+                    }
+                }
+
+                return false;
+            }
+
+            canJumpRiver(piece, toRow, toCol) {
+                const fromRow = piece.row;
+                const fromCol = piece.col;
+
+                if (fromRow === toRow) {
+                    const minCol = Math.min(fromCol, toCol);
+                    const maxCol = Math.max(fromCol, toCol);
+                    
+                    for (let col = minCol + 1; col < maxCol; col++) {
+                        if (!this.board[fromRow][col].isRiver) {
+                            return false;
+                        }
+                        if (this.board[fromRow][col].piece) {
+                            return false;
+                        }
+                    }
+                    
+                    if (maxCol - minCol === 4) {
+                        return true;
+                    }
+                }
+
+                if (fromCol === toCol) {
+                    const minRow = Math.min(fromRow, toRow);
+                    const maxRow = Math.max(fromRow, toRow);
+                    
+                    for (let row = minRow + 1; row < maxRow; row++) {
+                        if (!this.board[row][fromCol].isRiver) {
+                            return false;
+                        }
+                        if (this.board[row][fromCol].piece) {
+                            return false;
+                        }
+                    }
+                    
+                    if (maxRow - minRow === 3 || maxRow - minRow === 4) {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            canCaptureOrMove(piece, targetCell) {
+                if (!targetCell.piece) {
+                    return true;
+                }
+                return this.canCapture(piece, targetCell.piece);
+            }
+
+            canCapture(attacker, defender) {
+                if (!defender) {
+                    return true;
+                }
+                if (attacker.player === defender.player) {
+                    return false;
+                }
+
+                const attackerCell = this.board[attacker.row][attacker.col];
+                const defenderCell = this.board[defender.row][defender.col];
+
+                if (attackerCell.isRiver && !defenderCell.isRiver) {
+                    return false;
+                }
+                if (!attackerCell.isRiver && defenderCell.isRiver) {
+                    return false;
+                }
+
+                let defenderLevel = defender.level;
+                if (defenderCell.trapOwner && defenderCell.trapOwner !== defender.player) {
+                    defenderLevel = 0;
+                }
+
+                if (attacker.type === 'rat' && defender.type === 'elephant') {
+                    return true;
+                }
+
+                if (attacker.type === 'elephant' && defender.type === 'rat') {
+                    return false;
+                }
+
+                return attacker.level >= defenderLevel;
+            }
+
+            isValidPosition(row, col) {
+                return row >= 0 && row < ROWS && col >= 0 && col < COLS;
+            }
+
+            getValidMoves(piece) {
+                const moves = [];
+                const directions = [
+                    { dr: -1, dc: 0 },
+                    { dr: 1, dc: 0 },
+                    { dr: 0, dc: -1 },
+                    { dr: 0, dc: 1 }
+                ];
+
+                for (let dir of directions) {
+                    let newRow = piece.row + dir.dr;
+                    let newCol = piece.col + dir.dc;
+
+                    if (this.canMoveTo(piece, newRow, newCol)) {
+                        moves.push({ row: newRow, col: newCol });
+                    }
+
+                    if (piece.type === 'lion' || piece.type === 'tiger') {
+                        for (let i = 1; i <= 5; i++) {
+                            newRow = piece.row + dir.dr * i;
+                            newCol = piece.col + dir.dc * i;
+                            
+                            if (!this.isValidPosition(newRow, newCol)) {
+                                break;
+                            }
+
+                            if (this.canMoveTo(piece, newRow, newCol)) {
+                                if (!moves.some(m => m.row === newRow && m.col === newCol)) {
+                                    moves.push({ row: newRow, col: newCol });
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return moves;
+            }
+
+            movePiece(fromRow, fromCol, toRow, toCol) {
+                const piece = this.board[fromRow][fromCol].piece;
+                if (!piece) {
+                    return false;
+                }
+
+                const targetCell = this.board[toRow][toCol];
+                if (targetCell.piece) {
+                    this.capturePiece(piece, targetCell.piece);
+                }
+
+                this.board[fromRow][fromCol].piece = null;
+                piece.row = toRow;
+                piece.col = toCol;
+                this.board[toRow][toCol].piece = piece;
+
+                if (targetCell.denOwner && targetCell.denOwner !== piece.player) {
+                    this.endGame(piece.player, '占领兽穴');
+                    return true;
+                }
+
+                if (this.checkAllPiecesCaptured()) {
+                    return true;
+                }
+
+                this.currentPlayer = this.currentPlayer === 'red' ? 'blue' : 'red';
+                return true;
+            }
+
+            capturePiece(attacker, defender) {
+                defender.isAlive = false;
+                this.board[defender.row][defender.col].piece = null;
+            }
+
+            checkAllPiecesCaptured() {
+                const redPieces = this.pieces.filter(p => p.player === 'red' && p.isAlive);
+                const bluePieces = this.pieces.filter(p => p.player === 'blue' && p.isAlive);
+
+                if (redPieces.length === 0) {
+                    this.endGame('blue', '吃光所有棋子');
+                    return true;
+                }
+                if (bluePieces.length === 0) {
+                    this.endGame('red', '吃光所有棋子');
+                    return true;
+                }
+                return false;
+            }
+
+            endGame(winner, reason) {
+                this.gameOver = true;
+                const gameOverDiv = document.getElementById('gameOver');
+                const winnerText = document.getElementById('winnerText');
+                const winReason = document.getElementById('winReason');
+
+                winnerText.textContent = winner === 'red' ? '红方胜利！' : '蓝方胜利！';
+                winnerText.className = `game-over-title ${winner}`;
+                winReason.textContent = `恭喜${winner === 'red' ? '红方' : '蓝方'}获胜！原因：${reason}`;
+                gameOverDiv.classList.remove('hidden');
+            }
+
+            selectPiece(piece) {
+                if (this.gameOver) {
+                    return;
+                }
+                if (piece.player !== this.currentPlayer) {
+                    return;
+                }
+
+                this.selectedPiece = piece;
+                this.highlightedCells = this.getValidMoves(piece);
+                this.render();
+            }
+
+            handleCellClick(row, col) {
+                if (this.gameOver) {
+                    return;
+                }
+
+                const cell = this.board[row][col];
+                const piece = cell.piece;
+
+                if (this.selectedPiece) {
+                    const isHighlighted = this.highlightedCells.some(
+                        h => h.row === row && h.col === col
+                    );
+
+                    if (isHighlighted) {
+                        this.movePiece(this.selectedPiece.row, this.selectedPiece.col, row, col);
+                        this.selectedPiece = null;
+                        this.highlightedCells = [];
+                        this.render();
+                        this.updatePiecesList();
+                        return;
+                    }
+
+                    if (piece && piece.player === this.currentPlayer) {
+                        this.selectPiece(piece);
+                        return;
+                    }
+
+                    this.selectedPiece = null;
+                    this.highlightedCells = [];
+                    this.render();
+                    return;
+                }
+
+                if (piece && piece.player === this.currentPlayer) {
+                    this.selectPiece(piece);
+                }
+            }
+
+            render() {
+                this.renderBoard();
+                this.renderTurnIndicator();
+            }
+
+            renderBoard() {
+                const table = document.getElementById('gameBoard');
+                table.innerHTML = '';
+
+                for (let row = 0; row < ROWS; row++) {
+                    const tr = document.createElement('tr');
+                    for (let col = 0; col < COLS; col++) {
+                        const cell = this.board[row][col];
+                        const td = document.createElement('td');
+                        td.className = 'cell';
+
+                        if (cell.isRiver) {
+                            td.classList.add('river');
+                        }
+                        if (cell.trapOwner) {
+                            td.classList.add('trap');
+                        }
+                        if (cell.denOwner) {
+                            td.classList.add('den');
+                        }
+
+                        if (this.selectedPiece && this.selectedPiece.row === row && this.selectedPiece.col === col) {
+                            td.classList.add('selected');
+                        }
+
+                        if (this.highlightedCells.some(h => h.row === row && h.col === col)) {
+                            td.classList.add('highlight');
+                        }
+
+                        td.addEventListener('click', () => this.handleCellClick(row, col));
+
+                        if (cell.piece) {
+                            const pieceDiv = document.createElement('div');
+                            pieceDiv.className = `piece ${cell.piece.player}`;
+                            pieceDiv.textContent = cell.piece.name;
+                            td.appendChild(pieceDiv);
+                        }
+
+                        tr.appendChild(td);
+                    }
+                    table.appendChild(tr);
+                }
+            }
+
+            renderTurnIndicator() {
+                const indicator = document.getElementById('turnIndicator');
+                indicator.textContent = this.currentPlayer === 'red' ? '红方回合' : '蓝方回合';
+                indicator.style.color = this.currentPlayer === 'red' ? '#e74c3c' : '#3498db';
+            }
+
+            updatePiecesList() {
+                this.renderPiecesList('red');
+                this.renderPiecesList('blue');
+            }
+
+            renderPiecesList(player) {
+                const containerId = player === 'red' ? 'redPieces' : 'bluePieces';
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+
+                for (let type in PIECES) {
+                    const pieceInfo = PIECES[type];
+                    const pieces = this.pieces.filter(p => p.player === player && p.type === type);
+                    
+                    for (let i = 0; i < pieceInfo.count; i++) {
+                        const piece = pieces[i];
+                        const isAlive = piece && piece.isAlive;
+
+                        const item = document.createElement('div');
+                        item.className = `piece-item ${!isAlive ? 'dead' : ''}`;
+
+                        const pieceSmall = document.createElement('div');
+                        pieceSmall.className = `piece-small ${player}`;
+                        pieceSmall.textContent = pieceInfo.name;
+
+                        const text = document.createElement('span');
+                        text.textContent = `Lv.${pieceInfo.level}`;
+
+                        item.appendChild(pieceSmall);
+                        item.appendChild(text);
+                        container.appendChild(item);
+                    }
+                }
+            }
+
+            restart() {
+                this.board = [];
+                this.pieces = [];
+                this.currentPlayer = 'red';
+                this.selectedPiece = null;
+                this.highlightedCells = [];
+                this.gameOver = false;
+
+                document.getElementById('gameOver').classList.add('hidden');
+                this.init();
+            }
+        }
+
+        const game = new Game();
+    </script>
+</body>
+</html>
